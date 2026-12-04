@@ -114,8 +114,9 @@ export default function piIdeStatus(pi: ExtensionAPI, options: Options = {}): vo
       if (resolveStatusDisplay({ home, cwd: ctx.cwd }) === "widget") {
         try {
           target.notify(
-            `pi-ide-status: pi-x-ide's status_display is "widget", so it writes no statusline ` +
-              `text to mirror. Set Display to "statusline" with /ide settings.`,
+            `pi-ide-status: pi-x-ide's status_display is "widget" (also its default when unset), ` +
+              `so it writes no statusline text to mirror. Set Display to "statusline" with ` +
+              `/ide settings.`,
             "warning",
           );
         } catch {

@@ -330,7 +330,7 @@ test("a project widget value raises the warning over a global statusline", async
   assert.match(fake.notices[0]?.message ?? "", /\/ide settings/);
 });
 
-test("a malformed configuration stays silent", async (t) => {
+test("a malformed configuration warns, because it resolves to the widget default", async (t) => {
   const home = await tempHome(t);
   await writePiXIdeConfigText(home, "{ not json");
   const harness = createHarness({ home });
@@ -338,10 +338,12 @@ test("a malformed configuration stays silent", async (t) => {
 
   await harness.start({ ui: fake.ui });
 
-  assert.deepEqual(fake.notices, []);
+  assert.equal(fake.notices.length, 1);
+  assert.equal(fake.notices[0]?.type, "warning");
+  assert.match(fake.notices[0]?.message ?? "", /status_display/);
 });
 
-test("an unrecognised configuration value stays silent", async (t) => {
+test("an unrecognised configuration value warns, because it resolves to the widget default", async (t) => {
   const home = await tempHome(t);
   await writePiXIdeConfig(home, "sidebar");
   const harness = createHarness({ home });
@@ -349,7 +351,9 @@ test("an unrecognised configuration value stays silent", async (t) => {
 
   await harness.start({ ui: fake.ui });
 
-  assert.deepEqual(fake.notices, []);
+  assert.equal(fake.notices.length, 1);
+  assert.equal(fake.notices[0]?.type, "warning");
+  assert.match(fake.notices[0]?.message ?? "", /status_display/);
 });
 
 test("a configuration change takes effect on the next session", async (t) => {
@@ -370,13 +374,17 @@ test("a configuration change takes effect on the next session", async (t) => {
   assert.deepEqual(second.notices, []);
 });
 
-test("no configuration at all stays silent", async (t) => {
+test("no configuration at all warns once, naming upstream's default and the fix", async (t) => {
   const harness = createHarness({ home: await tempHome(t) });
   const fake = createUi();
 
   await harness.start({ ui: fake.ui });
 
-  assert.deepEqual(fake.notices, []);
+  assert.equal(fake.notices.length, 1);
+  assert.equal(fake.notices[0]?.type, "warning");
+  assert.match(fake.notices[0]?.message ?? "", /status_display/);
+  assert.match(fake.notices[0]?.message ?? "", /default/);
+  assert.match(fake.notices[0]?.message ?? "", /\/ide settings/);
 });
 
 test("a startup value dropped while inactive is published after the retry delay", async (t) => {

@@ -16,9 +16,9 @@ async function roots(t: TestContext): Promise<{ home: string; cwd: string }> {
   return { home, cwd };
 }
 
-test("an absent configuration resolves to nothing, not to upstream's default", async (t) => {
+test("an absent configuration resolves to upstream's widget default", async (t) => {
   const { home, cwd } = await roots(t);
-  assert.equal(resolveStatusDisplay({ home, cwd }), undefined);
+  assert.equal(resolveStatusDisplay({ home, cwd }), "widget");
 });
 
 test("a global statusline resolves to statusline", async (t) => {
@@ -61,27 +61,27 @@ test("an unrecognised value falls through rather than being reported", async (t)
   assert.equal(resolveStatusDisplay({ home, cwd }), "statusline");
 });
 
-test("a configuration naming no recognised value resolves to nothing", async (t) => {
+test("a configuration naming no recognised value falls back to the widget default", async (t) => {
   const { home, cwd } = await roots(t);
   await writePiXIdeConfig(home, "sidebar");
-  assert.equal(resolveStatusDisplay({ home, cwd }), undefined);
+  assert.equal(resolveStatusDisplay({ home, cwd }), "widget");
 });
 
-test("an unreadable or malformed configuration resolves to nothing", async (t) => {
+test("an unreadable or malformed configuration falls back to the widget default", async (t) => {
   const { home, cwd } = await roots(t);
   await writePiXIdeConfigText(home, "{ not json");
-  assert.equal(resolveStatusDisplay({ home, cwd }), undefined);
+  assert.equal(resolveStatusDisplay({ home, cwd }), "widget");
 });
 
-test("an unreadable configuration resolves to nothing", async (t) => {
+test("an unreadable configuration falls back to the widget default", async (t) => {
   const { home, cwd } = await roots(t);
   // A directory at the config path makes readFileSync throw.
   await mkdir(join(home, ".pi", "pi-x-ide", "config.json"), { recursive: true });
-  assert.equal(resolveStatusDisplay({ home, cwd }), undefined);
+  assert.equal(resolveStatusDisplay({ home, cwd }), "widget");
 });
 
-test("a configuration whose status_display is not a string resolves to nothing", async (t) => {
+test("a configuration whose status_display is not a string falls back to the widget default", async (t) => {
   const { home, cwd } = await roots(t);
   await writePiXIdeConfigText(home, JSON.stringify({ status_display: 1 }));
-  assert.equal(resolveStatusDisplay({ home, cwd }), undefined);
+  assert.equal(resolveStatusDisplay({ home, cwd }), "widget");
 });

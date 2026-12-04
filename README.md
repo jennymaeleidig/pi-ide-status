@@ -38,8 +38,9 @@ Three things must already be true. This package writes none of them, and reads o
 
 1. **`pi-x-ide` uses the statusline placement.** `/ide settings` → Display → statusline, or
    `"status_display": "statusline"` in `~/.pi/pi-x-ide/config.json`. This package reads that
-   value to warn you when it is wrong. With the default `widget`, `pi-x-ide` never calls
-   `setStatus`, so there is nothing to mirror and the chip silently never appears.
+   value to warn you when it is wrong. `widget` — explicit, or upstream's default when the
+   option is absent or unrecognised — writes no statusline text at all, so there is nothing to
+   mirror and, before this package reported it, the chip silently never appeared.
 2. **Zentui names the publisher key and references it in a slot.** In the `minimalist` style,
    under `variables` and `formats`:
 
@@ -79,7 +80,8 @@ these in a real session:
 6. Run `/reload`. The chip comes back exactly once — not twice, and not never.
 7. Set `status_display` to `widget` and start a new session. Exactly one warning names
    `status_display` and `/ide settings`, and no chip appears, because `pi-x-ide` writes no
-   statusline text to mirror.
+   statusline text to mirror. Remove the key entirely and start a new session: the same warning
+   appears, because an absent value resolves to upstream's `widget` default.
 
 The chip carries upstream's own text and inherits the Zentui theme; it invents no colour or
 formatting beyond the ellipsis used when a fitted value exceeds the protocol limit.
